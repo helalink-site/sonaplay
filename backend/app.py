@@ -1213,6 +1213,38 @@ def admin_user_delete():
     return jsonify({"ok": True})
 
 
+@app.post("/api/admin/user-remove")
+def admin_user_remove():
+    me = _admin_user(request)
+    if not me:
+        return jsonify({"error": "unauthorized"}), 401
+    email = str((request.get_json(silent=True) or {}).get("email", "")).strip().lower()
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        return jsonify({"error": "Enter a valid email"}), 400
+    uid = None
+    for page in range(1, 6):
+        r = _auth_admin("GET", f"users?page={page}&per_page=200")
+        if r.status_code != 200:
+            return jsonify({"error": "lookup failed"}), 502
+        us = (r.json() or {}).get("users", [])
+        for u in us:
+            if str(u.get("email", "")).lower() == email:
+                uid = u.get("id")
+        if uid or len(us) < 200:
+            break
+    if not uid:
+        return jsonify({"error": "No account with that email"}), 404
+    if uid == me.get("id"):
+        return jsonify({"error": "You cannot delete your own admin account here"}), 400
+    adm = _sb("GET", f"admins?user_id=eq.{uid}&select=user_id").json()
+    if isinstance(adm, list) and adm:
+        return jsonify({"error": "That account is an admin"}), 400
+    r = _auth_admin("DELETE", f"users/{uid}")
+    if r.status_code not in (200, 204):
+        return jsonify({"error": "delete failed"}), 502
+    return jsonify({"ok": True})
+
+
 @app.post("/api/jobs/check-releases")
 def job_check_releases():
     if not CRON_SECRET or not hmac.compare_digest(request.headers.get("X-Cron-Secret", ""), CRON_SECRET):

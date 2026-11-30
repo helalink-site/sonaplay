@@ -1320,5 +1320,36 @@ setBgSub();
 </script>
 
 
-<script src="bars.js"></script></body>
+<script src="bars.js">
+/* ===== v22: cover-fade loading, like/dislike, delete account, notice, sleep timer, report a song, save to Music ===== */
+(function(){var st=document.createElement('style');st.textContent='#bigArt{transition:opacity .5s}#bigArt.ldc{opacity:.5;position:relative}#bigArt.ldc::after{content:"";position:absolute;left:10%;right:10%;bottom:-10px;height:3px;border-radius:2px;background:var(--v);transform-origin:left;animation:ldl22 2.6s ease-out forwards}@keyframes ldl22{from{transform:scaleX(.04)}to{transform:scaleX(.92)}}.rip{display:none!important}.pb{animation:none!important}.sk,[class*="skel"],.shim{animation:none!important}.slo{display:flex;flex-direction:column;gap:8px;padding:0 16px 24px}.slo button{padding:14px;text-align:left}';document.head.appendChild(st)})();
+RING=I('pause',28);
+var ldT22=0,ldN22=false;
+var __r22=render;render=function(){var r=__r22.apply(this,arguments);var a=ge('bigArt');if(a)a.classList.toggle('ldc',!!LD);if(LD){if(!ldT22)ldT22=Date.now()}else{ldT22=0;ldN22=false}return r};
+setInterval(function(){if(LD&&ldT22&&Date.now()-ldT22>8000&&!ldN22){ldN22=true;toast('Still loading... tap the song again to retry')}},1500);
+/* songs and DJ mixes also go to the phone: Music / Sona Play */
+var __sf22=saveFile;saveFile=function(b,t){if(window.SonaNative&&SonaNative.saveToMusic){SonaNative.saveToMusic(API+'/download/'+t.vid+'?title='+encodeURIComponent(t.t||'')+'&artist='+encodeURIComponent(t.a||''),String(t.t||'Song'),String(t.a||''),String(t.vid));return}return __sf22(b,t)};
+var __rd22=rmDl;rmDl=function(id){var t=T[id];__rd22(id);if(t&&window.SonaNative&&SonaNative.deleteSaved){var v=t.vid,k=setInterval(function(){if(!dl[id]){clearInterval(k);try{SonaNative.deleteSaved(String(v))}catch(e){}}},700);setTimeout(function(){clearInterval(k)},30000)}};
+/* messages: like or dislike only */
+drawThr=function(){ge('ndX').innerHTML='<div class="ndr"><button class="chip" id="rLike" onclick="reactN(\'like\')">Like <b id="cLike">0</b></button><button class="chip" id="rLove" onclick="reactN(\'dislike\')">Dislike <b id="cLove">0</b></button></div>'};
+loadThr=function(){if(!sb||!thr)return;var k=thr;sb.from('notif_reactions').select('kind,user_id').eq('thread',k).then(function(r){if(k!==thr)return;var a=r.data||[],l=0,v=0;myR='';a.forEach(function(x){if(x.kind==='like')l++;else v++;if(user&&x.user_id===user.id)myR=x.kind});if(ge('cLike')){ge('cLike').textContent=l;ge('cLove').textContent=v;ge('rLike').classList.toggle('on',myR==='like');ge('rLove').classList.toggle('on',myR==='dislike')}})};
+/* delete my account */
+function delAcc(){sure('Delete your account and all your data? This cannot be undone.','Delete',function(){if(!sb)return;sb.rpc('delete_my_account').then(function(r){if(r.error){toast('Could not delete the account');return}try{localStorage.clear()}catch(e){}sb.auth.signOut().then(function(){location.reload()})})},1)}
+(function(){var rows=[].slice.call(document.querySelectorAll('.srow')),a=rows.filter(function(e){return/Region/.test(e.textContent)})[0];if(a&&!document.getElementById('delRow'))a.insertAdjacentHTML('afterend','<div class="srow" id="delRow" onclick="delAcc()"><span style="color:#ff6b7a">Delete my account</span></div>')})();
+/* a notice from the admin: a banner, or a full screen when the app must wait */
+if(sb)sb.from('app_config').select('notice_text,notice_block').limit(1).maybeSingle().then(function(r){var c=r.data||{};if(!c.notice_text)return;var d=document.createElement('div');d.id='ntc';d.style.cssText=c.notice_block?'position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;place-items:center;padding:30px;text-align:center;font-size:16px':'position:fixed;left:0;right:0;top:0;z-index:80;background:var(--v);color:#fff;padding:8px 14px;font-size:13px;text-align:center';d.textContent=c.notice_text;document.body.appendChild(d);if(!c.notice_block)d.onclick=function(){d.remove()}}).catch(function(){});
+/* sleep timer */
+var slpT=0,slpEnd=false;
+function openSleep(){var o=ge('slpS');if(o)o.remove();o=document.createElement('div');o.id='slpS';o.style.cssText='position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column';
+var ops=[['15 minutes',15],['30 minutes',30],['45 minutes',45],['1 hour',60],['End of this song',-1],['Turn off',0]];
+o.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;padding:16px"><h3 style="font:800 20px Syne">Sleep timer</h3><button class="chip" onclick="ge(\'slpS\').remove()">Close</button></div><div class="slo">'+ops.map(function(x,i){return'<button class="chip" data-i="'+i+'">'+x[0]+'</button>'}).join('')+'</div>';
+document.body.appendChild(o);[].forEach.call(o.querySelectorAll('button[data-i]'),function(b){b.onclick=function(){var m=ops[+b.dataset.i][1];clearTimeout(slpT);slpEnd=false;
+if(m>0){slpT=setTimeout(function(){au.pause();playing=false;try{renderMini();renderNav();render()}catch(e){}toast('Sleep timer: music stopped')},m*60000);toast('Music will stop in '+ops[+b.dataset.i][0])}else if(m<0){slpEnd=true;toast('Music will stop after this song')}else toast('Sleep timer is off');o.remove()}})}
+var __st22=step;step=function(d){if(slpEnd&&d===1&&au.ended){slpEnd=false;playing=false;render();toast('Sleep timer: music stopped');return}return __st22(d)};
+(function(){var ac=document.querySelector('#s-play .acts');if(ac&&!document.getElementById('slpB'))ac.insertAdjacentHTML('beforeend','<button class="ib" id="slpB" aria-label="Sleep timer" onclick="openSleep()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>')})();
+/* report a song */
+var __oo22=openOpts;openOpts=function(id){__oo22(id);var b=ge('optB');if(!b||b.querySelector('[data-rp]'))return;var x=b.lastElementChild,btn=document.createElement('button');btn.className='orow';btn.setAttribute('data-rp','1');btn.setAttribute('onclick',"optAct('rp')");btn.innerHTML=I('x',22)+'Report a problem';b.insertBefore(btn,x)};
+var __oa22=optAct;optAct=function(k){if(k==='rp'){closeSheets();var t=T[oid];if(t&&sb)sb.from('song_reports').insert({video_id:String(t.vid),title:String(t.t||'').slice(0,120),artist:String(t.a||'').slice(0,80)}).then(function(r){toast(r.error?'Could not send the report':'Thanks, we will check this song')});return}return __oa22(k)};
+
+</script></body>
 </html>
