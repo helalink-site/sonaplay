@@ -1317,10 +1317,7 @@ if(sb)sb.from('backgrounds').select('id,name,path').eq('active',true).order('sor
 var __go19=go;go=function(s,pop){var r=__go19(s,pop);if(s==='play')paintBg();return r};
 var __rn19=render;render=function(){var r=__rn19.apply(this,arguments);if(tab==='play'&&BGM==='cover')paintBg();return r};
 setBgSub();
-</script>
 
-
-<script src="bars.js">
 /* ===== v22: cover-fade loading, like/dislike, delete account, notice, sleep timer, report a song, save to Music ===== */
 (function(){var st=document.createElement('style');st.textContent='#bigArt{transition:opacity .5s}#bigArt.ldc{opacity:.5;position:relative}#bigArt.ldc::after{content:"";position:absolute;left:10%;right:10%;bottom:-10px;height:3px;border-radius:2px;background:var(--v);transform-origin:left;animation:ldl22 2.6s ease-out forwards}@keyframes ldl22{from{transform:scaleX(.04)}to{transform:scaleX(.92)}}.rip{display:none!important}.pb{animation:none!important}.sk,[class*="skel"],.shim{animation:none!important}.slo{display:flex;flex-direction:column;gap:8px;padding:0 16px 24px}.slo button{padding:14px;text-align:left}';document.head.appendChild(st)})();
 RING=I('pause',28);
@@ -1351,5 +1348,8 @@ var __st22=step;step=function(d){if(slpEnd&&d===1&&au.ended){slpEnd=false;playin
 var __oo22=openOpts;openOpts=function(id){__oo22(id);var b=ge('optB');if(!b||b.querySelector('[data-rp]'))return;var x=b.lastElementChild,btn=document.createElement('button');btn.className='orow';btn.setAttribute('data-rp','1');btn.setAttribute('onclick',"optAct('rp')");btn.innerHTML=I('x',22)+'Report a problem';b.insertBefore(btn,x)};
 var __oa22=optAct;optAct=function(k){if(k==='rp'){closeSheets();var t=T[oid];if(t&&sb)sb.from('song_reports').insert({video_id:String(t.vid),title:String(t.t||'').slice(0,120),artist:String(t.a||'').slice(0,80)}).then(function(r){toast(r.error?'Could not send the report':'Thanks, we will check this song')});return}return __oa22(k)};
 
-</script></body>
+</script>
+
+
+<script src="bars.js"></script></body>
 </html>
