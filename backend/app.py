@@ -1245,6 +1245,19 @@ def admin_user_remove():
     return jsonify({"ok": True})
 
 
+@app.get("/app/index.html")
+def app_screens_update():
+    import os as _os
+    from flask import send_file as _sf
+    f = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "ota", "index.html")
+    if not _os.path.exists(f):
+        return jsonify({"error": "none"}), 404
+    r = _sf(f, mimetype="text/html")
+    r.headers["Access-Control-Allow-Origin"] = "*"
+    r.headers["Cache-Control"] = "no-cache"
+    return r
+
+
 @app.post("/api/jobs/check-releases")
 def job_check_releases():
     if not CRON_SECRET or not hmac.compare_digest(request.headers.get("X-Cron-Secret", ""), CRON_SECRET):

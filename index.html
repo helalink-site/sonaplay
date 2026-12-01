@@ -4,7 +4,7 @@
 <script>/* Google sign-in returns in a Chrome tab: hand the result to the Sona Play app */
 (function(){try{var u=navigator.userAgent,h=location.hash,q=location.search;if(/Android/.test(u)&&!/; wv\)/.test(u)&&/access_token=|[?&]code=/.test(q+h)&&!sessionStorage.getItem('sp_hand')){sessionStorage.setItem('sp_hand','1');location.replace('intent://'+location.host+'/?sp='+encodeURIComponent(q+h)+'#Intent;scheme=https;package=com.sonaplay.app;S.browser_fallback_url='+encodeURIComponent(location.href)+';end')}}catch(e){}})();</script>
 
-<meta charset="utf-8"><style id="boot23">html.boot{background:#0A0A0F}html.boot #app>*:not(#splash){visibility:hidden}</style>
+<meta charset="utf-8"><script>window.SONA_BUILD='20261201031015';(function(){try{var B=window.SONA_BUILD,c=localStorage.sona_ota_v;if(c&&c>B&&localStorage.sona_ota_html){if(localStorage.sona_ota_try===c&&localStorage.sona_ota_ok!==c){localStorage.removeItem('sona_ota_html');localStorage.removeItem('sona_ota_v')}else if(!sessionStorage.sona_ota_w){localStorage.sona_ota_try=c;sessionStorage.sona_ota_w='1';document.open();document.write(localStorage.sona_ota_html);document.close()}}}catch(e){}})()</script><style id="boot23">html.boot{background:#0A0A0F}html.boot #app>*:not(#splash){visibility:hidden}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sona Play</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#6C63FF">
@@ -1387,6 +1387,23 @@ o.innerHTML='<div style="display:flex;align-items:center;justify-content:space-b
 document.body.appendChild(o);ge('lgX').onclick=function(){o.remove()};[].forEach.call(o.querySelectorAll('button[data-l]'),function(b){b.onclick=function(){setLang(b.dataset.l)}})};
 (function(){var rg=[].slice.call(document.querySelectorAll('.srow')).filter(function(e){return/Region/.test(e.textContent)})[0];if(rg&&!ge('langRow'))rg.insertAdjacentHTML('beforebegin','<div class="srow" id="langRow" onclick="openLang()"><span>Language</span><span class="sub" id="langSub">'+nm(lang)+'</span></div>')})();
 document.documentElement.lang=lang;if(lang!=='en'){touched=true;walk(document.body)}})();
+
+
+/* ===== v23b: connection check that does not call a working phone offline ===== */
+reach=function(){if(!navigator.onLine)return Promise.resolve(false);
+function ping(u){return new Promise(function(res){var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},12000);fetch(u,{mode:'no-cors',cache:'no-store',signal:ac.signal}).then(function(){clearTimeout(tm);res(true)},function(){clearTimeout(tm);res(false)})})}
+var us=[],su=(window.SONA_CONFIG||{}).SUPA_URL;if(su)us.push(su+'/auth/v1/health');if(API)us.push(API+'/health');if(!us.length)return Promise.resolve(true);
+return new Promise(function(res){var n=0,done=false;us.forEach(function(u){ping(u).then(function(ok){if(done)return;if(ok){done=true;res(true)}else if(++n===us.length){done=true;res(false)}})})})};
+
+
+/* ===== v24: silent screen updates ===== */
+(function(){var CUR=window.SONA_BUILD||'',U=(window.SONA_CONFIG||{}).OTA_URL;
+setTimeout(function(){try{localStorage.sona_ota_ok=CUR}catch(e){}},4000);
+if(!U||!CUR)return;
+function chk(){if(!navigator.onLine)return;fetch(U.replace(/\/$/,'')+'/index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){var m=t.match(/window\.SONA_BUILD='(\d{14})'/);if(!m||m[1]<=CUR||t.indexOf('</html>')<0)return;
+try{localStorage.sona_ota_html=t;localStorage.sona_ota_v=m[1]}catch(e){return}
+if(Date.now()-T0<15000&&!playing){try{sessionStorage.removeItem('sona_ota_w')}catch(e){}location.reload()}}).catch(function(){})}
+setTimeout(chk,2500);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})})();
 
 </script>
 
