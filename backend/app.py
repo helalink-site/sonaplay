@@ -1258,6 +1258,31 @@ def app_screens_update():
     return r
 
 
+# sona-admin-route adm-2f0f41a2e5c3
+def _sona_admin_file(name):
+    import os as _os
+    from flask import send_file as _sf
+    f = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "admin", name)
+    if not _os.path.exists(f):
+        return jsonify({"error": "none"}), 404
+    r = _sf(f, mimetype="text/html" if name.endswith(".html") else "application/javascript")
+    r.headers["X-Robots-Tag"] = "noindex, nofollow"
+    r.headers["X-Frame-Options"] = "DENY"
+    r.headers["Referrer-Policy"] = "no-referrer"
+    r.headers["Cache-Control"] = "no-store"
+    return r
+
+
+@app.get("/adm-2f0f41a2e5c3/")
+def sona_admin_page_v1():
+    return _sona_admin_file("index.html")
+
+
+@app.get("/adm-2f0f41a2e5c3/config.js")
+def sona_admin_config_v1():
+    return _sona_admin_file("config.js")
+
+
 @app.post("/api/jobs/check-releases")
 def job_check_releases():
     if not CRON_SECRET or not hmac.compare_digest(request.headers.get("X-Cron-Secret", ""), CRON_SECRET):
